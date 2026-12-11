@@ -21,7 +21,7 @@
   "author": "Leonardo Ignácio Martins",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.22.3"
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
