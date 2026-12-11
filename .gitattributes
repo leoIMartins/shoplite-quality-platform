@@ -1,0 +1,4 @@
+# Keep GitHub's language bar honest: the System Under Test is not the showcase.
+app/** linguist-vendored
+*.html linguist-detectable=false
+* text=auto eol=lf
