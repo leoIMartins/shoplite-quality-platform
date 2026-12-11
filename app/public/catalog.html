@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ShopLite — Catalog</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>ShopLite</strong>
+      <nav>
+        <a href="/cart.html" data-testid="cart-link">Cart (<span data-testid="cart-count">0</span>)</a>
+        <button data-testid="logout" onclick="ShopLite.logout()">Sign out</button>
+      </nav>
+    </header>
+    <main>
+      <h1>Catalog</h1>
+      <div class="grid" data-testid="product-list"></div>
+    </main>
+    <script>
+      ShopLite.requireLogin();
+      (async () => {
+        const { data: products } = await ShopLite.api('/products');
+        const list = document.querySelector('[data-testid="product-list"]');
+        for (const p of products) {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.dataset.testid = 'product-card';
+          card.dataset.productId = p.id;
+          card.innerHTML = `
+          <h3 data-testid="product-name">${p.name}</h3>
+          <p data-testid="product-price">${ShopLite.money(p.price)}</p>
+          <button class="primary" data-testid="add-to-cart" ${p.stock === 0 ? 'disabled' : ''}>
+            ${p.stock === 0 ? 'Out of stock' : 'Add to cart'}
+          </button>`;
+          card.querySelector('button').addEventListener('click', async (e) => {
+            e.target.disabled = true;
+            await ShopLite.api('/cart/items', { method: 'POST', body: { productId: p.id, quantity: 1 } });
+            await ShopLite.refreshCartCount();
+            e.target.disabled = false;
+          });
+          list.appendChild(card);
+        }
+        await ShopLite.refreshCartCount();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ShopLite — Checkout</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>ShopLite</strong>
+      <nav><a href="/cart.html">Back to cart</a></nav>
+    </header>
+    <main class="card">
+      <h1>Checkout</h1>
+      <form data-testid="checkout-form">
+        <label>Full name <input name="fullName" data-testid="shipping-name" required /></label>
+        <label>Address <input name="address" data-testid="shipping-address" required /></label>
+        <label
+          >ZIP code <input name="zip" data-testid="shipping-zip" placeholder="00000-000" required
+        /></label>
+        <label
+          >Card number <input name="cardNumber" data-testid="card-number" inputmode="numeric" required
+        /></label>
+        <button class="primary" type="submit" data-testid="place-order">Place order</button>
+        <p class="error" role="alert" data-testid="checkout-error"></p>
+      </form>
+    </main>
+    <script>
+      ShopLite.requireLogin();
+      const messages = {
+        402: 'Your card was declined. Try another card.',
+        400: 'Please review your details.',
+      };
+      document.querySelector('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const button = document.querySelector('[data-testid="place-order"]');
+        button.disabled = true;
+        const f = new FormData(e.target);
+        const { ok, status, data } = await ShopLite.api('/orders', {
+          method: 'POST',
+          body: {
+            shipping: { fullName: f.get('fullName'), address: f.get('address'), zip: f.get('zip') },
+            payment: { cardNumber: f.get('cardNumber') },
+          },
+        });
+        button.disabled = false;
+        if (!ok) {
+          document.querySelector('[data-testid="checkout-error"]').textContent =
+            messages[status] ?? 'Something went wrong.';
+          return;
+        }
+        location.href = `/order.html?id=${encodeURIComponent(data.id)}`;
+      });
+    </script>
+  </body>
+</html>

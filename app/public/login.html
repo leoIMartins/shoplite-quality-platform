@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ShopLite — Sign in</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js"></script>
+  </head>
+  <body>
+    <header><strong>ShopLite</strong></header>
+    <main class="card">
+      <h1>Sign in</h1>
+      <form data-testid="login-form">
+        <label>Email <input type="email" name="email" data-testid="login-email" required /></label>
+        <label
+          >Password <input type="password" name="password" data-testid="login-password" required
+        /></label>
+        <button class="primary" type="submit" data-testid="login-submit">Sign in</button>
+        <p class="error" role="alert" data-testid="login-error"></p>
+      </form>
+    </main>
+    <script>
+      document.querySelector('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = new FormData(e.target);
+        const { ok, data } = await ShopLite.api('/auth/login', {
+          method: 'POST',
+          body: { email: form.get('email'), password: form.get('password') },
+        });
+        if (!ok) {
+          document.querySelector('[data-testid="login-error"]').textContent = 'Invalid email or password';
+          return;
+        }
+        localStorage.setItem('token', data.token);
+        location.href = '/catalog.html';
+      });
+    </script>
+  </body>
+</html>

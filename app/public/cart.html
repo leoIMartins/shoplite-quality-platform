@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ShopLite — Cart</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>ShopLite</strong>
+      <nav><a href="/catalog.html" data-testid="catalog-link">Catalog</a></nav>
+    </header>
+    <main class="card">
+      <h1>Your cart</h1>
+      <div data-testid="cart-items"></div>
+      <p data-testid="cart-empty" hidden>Your cart is empty.</p>
+      <p>
+        <strong>Total: <span data-testid="cart-total">R$ 0,00</span></strong>
+      </p>
+      <button class="primary" data-testid="go-to-checkout" disabled>Checkout</button>
+    </main>
+    <script>
+      ShopLite.requireLogin();
+      async function render() {
+        const { data } = await ShopLite.api('/cart');
+        const container = document.querySelector('[data-testid="cart-items"]');
+        container.innerHTML = '';
+        for (const item of data.items) {
+          const row = document.createElement('div');
+          row.className = 'row';
+          row.dataset.testid = 'cart-item';
+          row.dataset.productId = item.productId;
+          row.innerHTML = `
+          <span data-testid="cart-item-name">${item.name}</span>
+          <span data-testid="cart-item-quantity">${item.quantity}</span>
+          <span data-testid="cart-item-subtotal">${ShopLite.money(item.subtotal)}</span>
+          <button data-testid="remove-item">Remove</button>`;
+          row.querySelector('button').addEventListener('click', async () => {
+            await ShopLite.api(`/cart/items/${item.productId}`, { method: 'DELETE' });
+            await render();
+          });
+          container.appendChild(row);
+        }
+        document.querySelector('[data-testid="cart-total"]').textContent = ShopLite.money(data.total);
+        document.querySelector('[data-testid="cart-empty"]').hidden = data.items.length > 0;
+        document.querySelector('[data-testid="go-to-checkout"]').disabled = data.items.length === 0;
+      }
+      document.querySelector('[data-testid="go-to-checkout"]').addEventListener('click', () => {
+        location.href = '/checkout.html';
+      });
+      render();
+    </script>
+  </body>
+</html>
