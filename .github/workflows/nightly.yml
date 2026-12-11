@@ -1,0 +1,34 @@
+name: Nightly cross-browser
+
+on:
+  schedule:
+    - cron: '23 5 * * *' # every day, 02:23 in São Paulo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cross-browser:
+    name: UI tests on ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Chromium is always needed: the `setup` project signs in with it before the browser-specific run.
+      - run: npx playwright install --with-deps chromium ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.browser }} --reporter=html,github
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: report-${{ matrix.browser }}
+          path: playwright-report
+          retention-days: 7
